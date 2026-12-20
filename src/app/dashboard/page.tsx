@@ -3,6 +3,7 @@ import Link from "next/link";
 import { useCurrentUser } from "@/hooks/useCurrentUser";
 import { useDonationList } from "@/hooks/useDonationList";
 import DonationTable from "@/components/dashboard/DonationTable";
+import StatsCards from "@/components/dashboard/StatsCards";
 
 // শুধু donor-এর জন্য। কোনো request না থাকলে পুরো অংশ লুকানো থাকে
 function RecentRequests() {
@@ -59,6 +60,7 @@ export default function DashboardHome() {
       </div>
 
       {role === "donor" && <RecentRequests />}
+      {(role === "admin" || role === "volunteer") && <StatsCards />}
     </div>
   );
 }
