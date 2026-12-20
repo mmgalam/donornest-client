@@ -21,3 +21,15 @@ export type DonationRequest = {
   donorEmail: string | null;
   createdAt: string;
 };
+
+export type PublicDonation = Pick<
+  DonationRequest,
+  | "_id"
+  | "recipientName"
+  | "recipientDistrict"
+  | "recipientUpazila"
+  | "hospitalName"
+  | "bloodGroup"
+  | "donationDate"
+  | "donationTime"
+>;
