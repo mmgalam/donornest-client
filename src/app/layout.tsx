@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Bricolage_Grotesque, Hind_Siliguri } from "next/font/google";
 import { Toaster } from "react-hot-toast";
 import "./globals.css";
+import MotionProvider from "@/components/motion/MotionProvider";
 
 const bricolage = Bricolage_Grotesque({
   subsets: ["latin"],
@@ -22,11 +23,15 @@ export const metadata: Metadata = {
     "Find blood donors by district and upazila, post donation requests, and respond to people who need blood.",
 };
 
-export default function RootLayout({ children }: { children: React.ReactNode }) {
+export default function RootLayout({
+  children,
+}: {
+  children: React.ReactNode;
+}) {
   return (
     <html lang="en" data-theme="donornest">
       <body className={`${bricolage.variable} ${hind.variable} antialiased`}>
-        {children}
+        <MotionProvider>{children}</MotionProvider>
         <Toaster position="top-center" />
       </body>
     </html>
