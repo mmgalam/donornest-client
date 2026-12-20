@@ -66,7 +66,7 @@ export default function StatsCards() {
       />
       <Card
         Icon={FiHeart}
-        value={`৳ ${stats.totalFunding.toLocaleString()}`}
+        value={`$ ${stats.totalFunding.toLocaleString()}`}
         title="Total funding"
       />
       <Card
