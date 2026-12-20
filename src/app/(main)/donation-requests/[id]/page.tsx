@@ -1,5 +1,5 @@
 "use client";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import axios from "axios";
@@ -27,20 +27,26 @@ function Content() {
   const [request, setRequest] = useState<DonationRequest | null>(null);
   const [failed, setFailed] = useState(false);
   const [donating, setDonating] = useState(false);
+  const [refresh, setRefresh] = useState(0);
   const dialogRef = useRef<HTMLDialogElement>(null);
 
-  const load = useCallback(async () => {
-    try {
-      const res = await api.get(`/api/donations/${id}`);
-      setRequest(res.data);
-    } catch {
-      setFailed(true);
-    }
-  }, [id]);
-
+  // refresh বাড়লে আবার ডেটা আসবে (donate করার পর কাজে লাগে)
   useEffect(() => {
-    load();
-  }, [load]);
+    let ignore = false;
+
+    api
+      .get(`/api/donations/${id}`)
+      .then((res) => {
+        if (!ignore) setRequest(res.data);
+      })
+      .catch(() => {
+        if (!ignore) setFailed(true);
+      });
+
+    return () => {
+      ignore = true;
+    };
+  }, [id, refresh]);
 
   const confirmDonation = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
@@ -48,17 +54,15 @@ function Content() {
     try {
       await api.post(`/api/donations/${id}/donate`);
       toast.success("Thank you! Your donation is confirmed.");
-      dialogRef.current?.close();
-      await load();
     } catch (err) {
       const message = axios.isAxiosError(err)
         ? err.response?.data?.message
         : null;
       toast.error(message ?? "Donation নিশ্চিত করা যায়নি");
-      dialogRef.current?.close();
-      await load();
     } finally {
+      dialogRef.current?.close();
       setDonating(false);
+      setRefresh((r) => r + 1);
     }
   };
 
