@@ -1,5 +1,5 @@
 "use client";
-import { useCallback, useEffect, useState } from "react";
+import { useMemo, useState } from "react";
 import toast from "react-hot-toast";
 import axios from "axios";
 import { FiEdit2 } from "react-icons/fi";
@@ -16,44 +16,49 @@ type FormState = {
   upazila: string;
 };
 
-const EMPTY: FormState = {
-  name: "",
-  bloodGroup: "",
-  districtId: "",
-  upazila: "",
-};
-
 export default function ProfilePage() {
   const { data: session, refetch } = useSession();
   const user = session?.user;
 
   const [editing, setEditing] = useState(false);
   const [saving, setSaving] = useState(false);
-  const [form, setForm] = useState<FormState>(EMPTY);
+  const [draft, setDraft] = useState<FormState>({
+    name: "",
+    bloodGroup: "",
+    districtId: "",
+    upazila: "",
+  });
   const [file, setFile] = useState<File | null>(null);
 
-  const { districts, upazilas } = useLocation(form.districtId);
+  // দেখার অবস্থার মান: সরাসরি user থেকে নেওয়া হয়, তাই state বা effect লাগে না
+  const savedDistrictName = user?.district ?? "";
+  const { districts: allDistricts } = useLocation("");
+  const savedDistrictId = allDistricts.find((d) => d.name === savedDistrictName)?.id ?? "";
 
-  // database-এর তথ্য দিয়ে ফর্ম ভরা (district-এর নাম থেকে id খুঁজে)
-  const resetForm = useCallback(() => {
-    if (!user) return;
-    const districtId =
-      districts.find((d) => d.name === user.district)?.id ?? "";
-    setForm({
-      name: user.name ?? "",
-      bloodGroup: user.bloodGroup ?? "",
-      districtId,
-      upazila: user.upazila ?? "",
-    });
+  const saved: FormState = {
+    name: user?.name ?? "",
+    bloodGroup: user?.bloodGroup ?? "",
+    districtId: savedDistrictId,
+    upazila: user?.upazila ?? "",
+  };
+
+  // edit করার সময় draft, নইলে saved মান দেখানো হবে
+  const values = editing ? draft : saved;
+  const { districts, upazilas } = useLocation(values.districtId);
+
+  const previewUrl = useMemo(
+    () => (file ? URL.createObjectURL(file) : user?.image ?? null),
+    [file, user?.image]
+  );
+
+  const startEdit = () => {
+    setDraft(saved);
     setFile(null);
-  }, [user, districts]);
+    setEditing(true);
+  };
 
-  useEffect(() => {
-    if (!editing) resetForm();
-  }, [editing, resetForm]);
-
-  const handleCancel = () => {
-    resetForm();
+  const cancelEdit = () => {
+    setFile(null);
     setEditing(false);
   };
 
@@ -61,8 +66,8 @@ export default function ProfilePage() {
     e.preventDefault();
     if (!user) return;
 
-    const districtName = districts.find((d) => d.id === form.districtId)?.name;
-    if (!districtName || !form.upazila) {
+    const districtName = districts.find((d) => d.id === draft.districtId)?.name;
+    if (!districtName || !draft.upazila) {
       return toast.error("District ও Upazila বাছাই করুন");
     }
 
@@ -71,22 +76,23 @@ export default function ProfilePage() {
       const image = file ? await uploadImage(file) : user.image;
 
       await api.patch("/api/users/me", {
-        name: form.name,
+        name: draft.name,
         image,
-        bloodGroup: form.bloodGroup,
+        bloodGroup: draft.bloodGroup,
         district: districtName,
-        upazila: form.upazila,
+        upazila: draft.upazila,
       });
 
       await refetch();
       toast.success("Profile আপডেট হয়েছে");
+      setFile(null);
       setEditing(false);
     } catch (err) {
       const message = axios.isAxiosError(err)
         ? err.response?.data?.message
         : err instanceof Error
-          ? err.message
-          : null;
+        ? err.message
+        : null;
       toast.error(message ?? "আপডেট ব্যর্থ হয়েছে");
     } finally {
       setSaving(false);
@@ -95,20 +101,13 @@ export default function ProfilePage() {
 
   if (!user) return null;
 
-  const previewUrl = file ? URL.createObjectURL(file) : user.image;
-
   return (
     <div className="mx-auto w-full max-w-3xl">
       <div className="rounded-box border border-base-300 bg-base-100 p-5 sm:p-8">
-        {/* উপরে: অবস্থান অনুযায়ী Edit বাটন */}
         <div className="flex flex-wrap items-center justify-between gap-3">
           <h1 className="section-title">My Profile</h1>
           {!editing && (
-            <button
-              type="button"
-              onClick={() => setEditing(true)}
-              className="btn btn-primary btn-sm"
-            >
+            <button type="button" onClick={startEdit} className="btn btn-primary btn-sm">
               <FiEdit2 className="h-4 w-4" />
               Edit
             </button>
@@ -131,11 +130,11 @@ export default function ProfilePage() {
           <div>
             <p className="font-display text-xl font-bold">{user.name}</p>
             <div className="mt-1 flex gap-2">
-              <span className="badge badge-primary badge-outline capitalize">
-                {user.role}
-              </span>
+              <span className="badge badge-primary badge-outline capitalize">{user.role}</span>
               <span
-                className={`badge capitalize ${user.status === "active" ? "badge-success" : "badge-error"} text-white`}
+                className={`badge capitalize text-white ${
+                  user.status === "active" ? "badge-success" : "badge-error"
+                }`}
               >
                 {user.status}
               </span>
@@ -146,10 +145,8 @@ export default function ProfilePage() {
         <form onSubmit={handleSave} className="mt-8">
           <fieldset disabled={!editing || saving} className="space-y-4">
             {editing && (
-              <label className="form-control block">
-                <span className="mb-1 block text-sm font-medium">
-                  Change avatar
-                </span>
+              <label className="block">
+                <span className="mb-1 block text-sm font-medium">Change avatar</span>
                 <input
                   type="file"
                   accept="image/*"
@@ -162,44 +159,29 @@ export default function ProfilePage() {
             <label className="block">
               <span className="mb-1 block text-sm font-medium">Name</span>
               <input
-                value={form.name}
-                onChange={(e) => setForm({ ...form, name: e.target.value })}
+                value={values.name}
+                onChange={(e) => setDraft({ ...draft, name: e.target.value })}
                 required
                 className="input input-bordered w-full"
               />
             </label>
 
             <label className="block">
-              <span className="mb-1 block text-sm font-medium">
-                Email (cannot be changed)
-              </span>
-              <input
-                value={user.email}
-                disabled
-                readOnly
-                className="input input-bordered w-full"
-              />
+              <span className="mb-1 block text-sm font-medium">Email (cannot be changed)</span>
+              <input value={user.email} disabled readOnly className="input input-bordered w-full" />
             </label>
 
             <label className="block">
-              <span className="mb-1 block text-sm font-medium">
-                Blood group
-              </span>
+              <span className="mb-1 block text-sm font-medium">Blood group</span>
               <select
-                value={form.bloodGroup}
-                onChange={(e) =>
-                  setForm({ ...form, bloodGroup: e.target.value })
-                }
+                value={values.bloodGroup}
+                onChange={(e) => setDraft({ ...draft, bloodGroup: e.target.value })}
                 required
                 className="select select-bordered w-full"
               >
-                <option value="" disabled>
-                  Select
-                </option>
+                <option value="" disabled>Select</option>
                 {BLOOD_GROUPS.map((b) => (
-                  <option key={b} value={b}>
-                    {b}
-                  </option>
+                  <option key={b} value={b}>{b}</option>
                 ))}
               </select>
             </label>
@@ -208,24 +190,14 @@ export default function ProfilePage() {
               <label className="block">
                 <span className="mb-1 block text-sm font-medium">District</span>
                 <select
-                  value={form.districtId}
-                  onChange={(e) =>
-                    setForm({
-                      ...form,
-                      districtId: e.target.value,
-                      upazila: "",
-                    })
-                  }
+                  value={values.districtId}
+                  onChange={(e) => setDraft({ ...draft, districtId: e.target.value, upazila: "" })}
                   required
                   className="select select-bordered w-full"
                 >
-                  <option value="" disabled>
-                    Select
-                  </option>
+                  <option value="" disabled>Select</option>
                   {districts.map((d) => (
-                    <option key={d.id} value={d.id}>
-                      {d.name}
-                    </option>
+                    <option key={d.id} value={d.id}>{d.name}</option>
                   ))}
                 </select>
               </label>
@@ -233,43 +205,27 @@ export default function ProfilePage() {
               <label className="block">
                 <span className="mb-1 block text-sm font-medium">Upazila</span>
                 <select
-                  value={form.upazila}
-                  onChange={(e) =>
-                    setForm({ ...form, upazila: e.target.value })
-                  }
+                  value={values.upazila}
+                  onChange={(e) => setDraft({ ...draft, upazila: e.target.value })}
                   required
-                  disabled={!form.districtId}
+                  disabled={!values.districtId}
                   className="select select-bordered w-full"
                 >
-                  <option value="" disabled>
-                    Select
-                  </option>
+                  <option value="" disabled>Select</option>
                   {upazilas.map((u) => (
-                    <option key={u.id} value={u.name}>
-                      {u.name}
-                    </option>
+                    <option key={u.id} value={u.name}>{u.name}</option>
                   ))}
                 </select>
               </label>
             </div>
           </fieldset>
 
-          {/* Save বাটন শুধু edit অবস্থায় */}
           {editing && (
             <div className="mt-6 flex gap-3">
-              <button
-                type="submit"
-                disabled={saving}
-                className="btn btn-primary"
-              >
+              <button type="submit" disabled={saving} className="btn btn-primary">
                 {saving ? "Saving..." : "Save changes"}
               </button>
-              <button
-                type="button"
-                onClick={handleCancel}
-                disabled={saving}
-                className="btn btn-ghost"
-              >
+              <button type="button" onClick={cancelEdit} disabled={saving} className="btn btn-ghost">
                 Cancel
               </button>
             </div>
