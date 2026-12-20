@@ -1,52 +1,33 @@
 "use client";
-import axios from "axios";
-import toast from "react-hot-toast";
-import { signOut } from "@/lib/auth-client";
-import { api } from "@/lib/api";
-import RoleGuard from "@/components/RoleGuard";
 import { useCurrentUser } from "@/hooks/useCurrentUser";
 
-function Content() {
+export default function DashboardHome() {
   const { user, role, status } = useCurrentUser();
 
-  const call = async (url: string, label: string) => {
-    try {
-      const res = await api.get(url);
-      toast.success(`${label}: সফল`);
-      console.log(label, res.data);
-    } catch (err) {
-      if (axios.isAxiosError(err)) {
-        toast.error(`${label}: ${err.response?.status} ${err.response?.data?.message ?? ""}`);
-      }
-    }
-  };
-
   return (
-    <div className="p-10 space-y-4">
-      <h1 className="text-2xl font-bold">Welcome, {user?.name}</h1>
-      <p>
-        Role: <b className="text-error">{role}</b> | Status: <b>{status}</b>
-      </p>
+    <div className="space-y-6">
+      {status === "blocked" && (
+        <div role="alert" className="alert alert-error text-white">
+          <span>
+            আপনার account blocked করা হয়েছে। আপনি donation request তৈরি করতে
+            পারবেন না।
+          </span>
+        </div>
+      )}
 
-      <div className="flex flex-wrap gap-3">
-        <button onClick={() => call("/api/users/me", "Me")} className="btn btn-outline">
-          Test /me (সবাই)
-        </button>
-        <button onClick={() => call("/api/users", "All users")} className="btn btn-outline">
-          Test /users (শুধু admin)
-        </button>
-        <button onClick={() => signOut()} className="btn btn-error text-white">
-          Logout
-        </button>
+      <div className="rounded-box border border-base-300 bg-base-100 p-6 sm:p-8">
+        <h1 className="font-display text-2xl font-bold sm:text-3xl">
+          Welcome back, {user?.name}
+        </h1>
+        <p className="mt-2 text-base-content/70">
+          You are signed in as{" "}
+          <span className="font-semibold capitalize">{role}</span>.
+        </p>
       </div>
-    </div>
-  );
-}
 
-export default function DashboardPage() {
-  return (
-    <RoleGuard>
-      <Content />
-    </RoleGuard>
+      <p className="text-sm text-base-content/60">
+        আপনার request ও পরিসংখ্যান এখানে দেখা যাবে (পরের ধাপগুলোতে যোগ হবে)।
+      </p>
+    </div>
   );
 }
