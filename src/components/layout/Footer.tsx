@@ -1,6 +1,13 @@
 import Link from "next/link";
-import { FaFacebookF, FaGithub, FaLinkedinIn, FaXTwitter } from "react-icons/fa6";
+import {
+  FaFacebookF,
+  FaGithub,
+  FaLinkedinIn,
+  FaXTwitter,
+} from "react-icons/fa6";
 import Logo from "./Logo";
+import { Suspense } from "react";
+import { CopyrightYear } from "./CopyrightYear";
 
 const COLS = [
   {
@@ -36,8 +43,8 @@ export default function Footer() {
         <div className="lg:col-span-2">
           <Logo light />
           <p className="mt-4 max-w-sm text-sm text-neutral-content/70">
-            A community network that helps people in Bangladesh find blood donors and respond to
-            donation requests quickly.
+            A community network that helps people in Bangladesh find blood
+            donors and respond to donation requests quickly.
           </p>
           <div className="mt-5 flex gap-3">
             {SOCIALS.map(({ href, label, Icon }) => (
@@ -57,11 +64,16 @@ export default function Footer() {
 
         {COLS.map((col) => (
           <div key={col.title}>
-            <h3 className="font-display text-base font-semibold text-white">{col.title}</h3>
+            <h3 className="font-display text-base font-semibold text-white">
+              {col.title}
+            </h3>
             <ul className="mt-4 space-y-2 text-sm">
               {col.links.map((l) => (
                 <li key={l.href}>
-                  <Link href={l.href} className="text-neutral-content/70 hover:text-white">
+                  <Link
+                    href={l.href}
+                    className="text-neutral-content/70 hover:text-white"
+                  >
                     {l.label}
                   </Link>
                 </li>
@@ -72,10 +84,14 @@ export default function Footer() {
       </div>
 
       <div className="border-t border-white/10">
-        <p className="container-x py-5 text-center text-sm text-neutral-content/60">
-          © {new Date().getFullYear()} DonorNest. All rights reserved.
-        </p>
-      </div>
+  <p className="container-x py-5 text-center text-sm text-neutral-content/60">
+    ©{" "}
+    <Suspense fallback="2026">
+      <CopyrightYear />
+    </Suspense>{" "}
+    DonorNest. All rights reserved.
+  </p>
+</div>
     </footer>
   );
 }
