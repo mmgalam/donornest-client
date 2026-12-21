@@ -1,36 +1,54 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# DonorNest (Client)
 
-## Getting Started
+DonorNest is a blood donation platform for Bangladesh. It connects donors with people who need blood, using district and upazila based search, donation requests and role based dashboards.
 
-First, run the development server:
+**Live site:** https://আপনার-client-url.vercel.app
+**Server repository:** [https://github.com/mmgalam/donornest-server]
+
+## Purpose
+
+Finding a blood donor quickly is hard. DonorNest lets anyone search donors by blood group and location, lets people post donation requests, and lets donors respond, all in one place.
+
+## Key features
+
+- Registration and login with avatar upload (ImgBB), default role `donor`
+- Role based access control: Admin, Volunteer and Donor
+- Responsive dashboard with sidebar, profile page with edit and save flow
+- Create, edit, delete and filter donation requests with pagination
+- Status flow: pending, inprogress, done, canceled
+- Public pending requests page, private details page and donate modal
+- Admin: all users (block, unblock, make volunteer, make admin), all requests, statistics cards
+- Volunteer: view all requests and update status only
+- Funding page with Stripe payments and funding history
+- Donor search by blood group, district and upazila, with download as PDF
+- AI blood donation chatbot with a medical advice disclaimer
+- Daily, weekly and monthly request charts and subtle animations
+
+## Tech stack
+
+Next.js (App Router), TypeScript, Tailwind CSS, daisyUI, Better Auth (MongoDB adapter), JWT, Express, MongoDB, Stripe.
+
+## npm packages
+
+next, react, react-dom, typescript, tailwindcss, daisyui, better-auth, @better-auth/mongo-adapter, mongodb, jose, axios, react-hot-toast, react-icons, sweetalert2, recharts, framer-motion
+
+## Run locally
 
 ```bash
+git clone <this repo>
+cd donornest-client
+npm install
+cp .env.example .env.local   # then fill in the values
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## Environment variables
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+See `.env.example`. Real values are never committed.
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## Test accounts
 
-## Learn More
+Admin email: admin@donornest.com
+Admin password: Admin@123
 
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Stripe runs in test mode. Use card `4242 4242 4242 4242`, any future expiry date and any CVC.
