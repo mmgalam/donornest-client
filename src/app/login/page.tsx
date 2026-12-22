@@ -2,7 +2,6 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import toast from "react-hot-toast";
 import {
   FiArrowLeft,
@@ -19,7 +18,6 @@ const inputClass =
   "input input-bordered h-11 w-full rounded-2xl border-base-300 bg-base-100 pl-11 text-sm transition-colors focus:border-primary focus:outline-none";
 
 export default function LoginPage() {
-  const router = useRouter();
   const [loading, setLoading] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
 
@@ -28,19 +26,23 @@ export default function LoginPage() {
     const form = new FormData(e.currentTarget);
     setLoading(true);
 
-    const { error } = await signIn.email({
-      email: String(form.get("email")).trim(),
-      password: String(form.get("password")),
-    });
+    try {
+      const { error } = await signIn.email({
+        email: String(form.get("email")).trim(),
+        password: String(form.get("password")),
+        callbackURL: "/dashboard",
+      });
 
-    if (error) {
+      if (error) {
+        setLoading(false);
+        return toast.error(error.message ?? "Invalid email or password.");
+      }
+
+      toast.success("Signed in successfully.");
+    } catch {
       setLoading(false);
-      return toast.error(error.message ?? "Invalid email or password.");
+      toast.error("Something went wrong. Please try again.");
     }
-
-    toast.success("Signed in successfully.");
-    router.push("/dashboard");
-    router.refresh();
   };
 
   return (
@@ -125,7 +127,9 @@ export default function LoginPage() {
                   <button
                     type="button"
                     onClick={() => setShowPassword((prev) => !prev)}
-                    aria-label={showPassword ? "Hide password" : "Show password"}
+                    aria-label={
+                      showPassword ? "Hide password" : "Show password"
+                    }
                     className="absolute top-1/2 right-3 -translate-y-1/2 rounded-lg p-1.5 text-base-content/55 transition-colors hover:bg-base-200 hover:text-base-content"
                   >
                     {showPassword ? (
