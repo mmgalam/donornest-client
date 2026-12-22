@@ -1,6 +1,7 @@
 "use client";
+
 import { useEffect, useState } from "react";
-import axios from "axios";
+import { api } from "@/lib/api";
 
 export type District = { id: string; name: string; bn_name: string };
 export type Upazila = {
@@ -10,60 +11,80 @@ export type Upazila = {
   bn_name: string;
 };
 
-const API = process.env.NEXT_PUBLIC_API_URL;
+// সেশন চলাকালীন একই লিস্ট বারবার ফেচ এড়াতে হালকা ইন-মেমরি ক্যাশ
+let districtsCache: District[] | null = null;
+const upazilasCache = new Map<string, Upazila[]>();
 
-export function useLocation(districtId: string) {
-  const [districts, setDistricts] = useState<District[]>([]);
-  const [upazilas, setUpazilas] = useState<Upazila[]>([]);
+function useDistricts() {
+  const [districts, setDistricts] = useState<District[]>(
+    () => districtsCache ?? [],
+  );
 
   useEffect(() => {
-    axios
-      .get(`${API}/api/location/districts`)
-      .then((r) => setDistricts(r.data));
+    if (districtsCache) return;
+    let ignore = false;
+
+    api
+      .get("/api/location/districts")
+      .then((res) => {
+        const list = Array.isArray(res.data) ? (res.data as District[]) : [];
+        districtsCache = list;
+        if (!ignore) setDistricts(list);
+      })
+      .catch(() => {
+        if (!ignore) setDistricts([]);
+      });
+
+    return () => {
+      ignore = true;
+    };
   }, []);
 
-  useEffect(() => {
-    if (!districtId) return;
-    axios
-      .get(`${API}/api/location/upazilas`, { params: { districtId } })
-      .then((r) => setUpazilas(r.data));
-  }, [districtId]);
-
-  return { districts, upazilas: districtId ? upazilas : [] };
+  return districts;
 }
 
-// district-এর নাম দিয়ে কাজ করে (edit ফর্মের জন্য)
-export function useLocationByName(districtName: string) {
-  const [districts, setDistricts] = useState<District[]>([]);
-  const [upazilaData, setUpazilaData] = useState<{
+function useUpazilas(districtId: string) {
+  const [loaded, setLoaded] = useState<{
     districtId: string;
     list: Upazila[];
   } | null>(null);
 
   useEffect(() => {
-    axios
-      .get(`${API}/api/location/districts`)
-      .then((r) => setDistricts(r.data));
-  }, []);
-
-  const districtId = districts.find((d) => d.name === districtName)?.id ?? "";
-
-  useEffect(() => {
-    if (!districtId) return;
+    if (!districtId || upazilasCache.has(districtId)) return;
     let ignore = false;
-    axios
-      .get(`${API}/api/location/upazilas`, { params: { districtId } })
-      .then((r) => {
-        if (!ignore) setUpazilaData({ districtId, list: r.data });
+
+    api
+      .get("/api/location/upazilas", { params: { districtId } })
+      .then((res) => {
+        const list = Array.isArray(res.data) ? (res.data as Upazila[]) : [];
+        upazilasCache.set(districtId, list);
+        if (!ignore) setLoaded({ districtId, list });
+      })
+      .catch(() => {
+        if (!ignore) setLoaded({ districtId, list: [] });
       });
+
     return () => {
       ignore = true;
     };
   }, [districtId]);
 
-  const upazilas =
-    upazilaData && upazilaData.districtId === districtId
-      ? upazilaData.list
-      : [];
+  if (!districtId) return [];
+  const cached = upazilasCache.get(districtId);
+  if (cached) return cached;
+  return loaded?.districtId === districtId ? loaded.list : [];
+}
+
+export function useLocation(districtId: string) {
+  const districts = useDistricts();
+  const upazilas = useUpazilas(districtId);
+  return { districts, upazilas };
+}
+
+// district-এর নাম দিয়ে কাজ করে (edit ও donation ফর্মের জন্য)
+export function useLocationByName(districtName: string) {
+  const districts = useDistricts();
+  const districtId = districts.find((d) => d.name === districtName)?.id ?? "";
+  const upazilas = useUpazilas(districtId);
   return { districts, upazilas };
 }

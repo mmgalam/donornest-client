@@ -1,3 +1,5 @@
+import { FiChevronLeft, FiChevronRight } from "react-icons/fi";
+
 type Props = {
   page: number;
   totalPages: number;
@@ -12,31 +14,48 @@ export default function Pagination({ page, totalPages, onChange }: Props) {
   const pages = Array.from({ length: end - start + 1 }, (_, i) => start + i);
 
   return (
-    <div className="join" role="navigation" aria-label="Pagination">
+    <nav
+      className="join rounded-2xl border border-base-300/80 bg-base-100 p-1 shadow-xs"
+      aria-label="Pagination"
+    >
       <button
-        className="join-item btn btn-sm"
-        disabled={page === 1}
+        type="button"
+        className="join-item btn btn-sm gap-1 rounded-xl border-0 bg-transparent whitespace-nowrap hover:bg-base-200 disabled:bg-transparent"
+        disabled={page <= 1}
+        aria-label="Previous page"
         onClick={() => onChange(page - 1)}
       >
-        Prev
+        <FiChevronLeft className="h-4 w-4" />
+        <span className="hidden sm:inline">Prev</span>
       </button>
+
       {pages.map((p) => (
         <button
           key={p}
-          className={`join-item btn btn-sm ${p === page ? "btn-primary" : ""}`}
+          type="button"
+          className={`join-item btn btn-sm min-w-9 rounded-xl border-0 ${
+            p === page
+              ? "btn-primary shadow-xs"
+              : "bg-transparent text-base-content/80 hover:bg-base-200"
+          }`}
+          aria-label={`Page ${p}`}
           aria-current={p === page ? "page" : undefined}
           onClick={() => onChange(p)}
         >
           {p}
         </button>
       ))}
+
       <button
-        className="join-item btn btn-sm"
-        disabled={page === totalPages}
+        type="button"
+        className="join-item btn btn-sm gap-1 rounded-xl border-0 bg-transparent whitespace-nowrap hover:bg-base-200 disabled:bg-transparent"
+        disabled={page >= totalPages}
+        aria-label="Next page"
         onClick={() => onChange(page + 1)}
       >
-        Next
+        <span className="hidden sm:inline">Next</span>
+        <FiChevronRight className="h-4 w-4" />
       </button>
-    </div>
+    </nav>
   );
 }

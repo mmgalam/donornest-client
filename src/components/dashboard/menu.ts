@@ -1,25 +1,37 @@
 import type { IconType } from "react-icons";
 import {
+  FiDroplet,
   FiGrid,
-  FiUser,
   FiList,
   FiPlusCircle,
+  FiUser,
   FiUsers,
-  FiDroplet,
 } from "react-icons/fi";
 import type { Role } from "@/types";
 
-export type MenuItem = { href: string; label: string; Icon: IconType };
+export type MenuItem = {
+  href: string;
+  label: string;
+  Icon: IconType;
+  badge?: string;
+};
 
 const dashboard: MenuItem = {
   href: "/dashboard",
   label: "Dashboard",
   Icon: FiGrid,
 };
+
 const profile: MenuItem = {
   href: "/dashboard/profile",
   label: "Profile",
   Icon: FiUser,
+};
+
+const allDonationRequests: MenuItem = {
+  href: "/dashboard/all-blood-donation-request",
+  label: "All Blood Donation Requests",
+  Icon: FiDroplet,
 };
 
 export const MENU: Record<Role, MenuItem[]> = {
@@ -39,21 +51,13 @@ export const MENU: Record<Role, MenuItem[]> = {
   ],
   volunteer: [
     dashboard,
-    {
-      href: "/dashboard/all-blood-donation-request",
-      label: "All Blood Donation Requests",
-      Icon: FiDroplet,
-    },
+    { ...allDonationRequests, badge: "Status" },
     profile,
   ],
   admin: [
     dashboard,
     { href: "/dashboard/all-users", label: "All Users", Icon: FiUsers },
-    {
-      href: "/dashboard/all-blood-donation-request",
-      label: "All Blood Donation Requests",
-      Icon: FiDroplet,
-    },
+    allDonationRequests,
     profile,
   ],
 };

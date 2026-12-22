@@ -9,17 +9,12 @@ export default function MainLayout({
   children: React.ReactNode;
 }) {
   return (
-    <>
-      {/* Navbar-এ usePathname আছে, তাই Suspense লাগে। লোড হওয়ার আগে খালি header বসে থাকবে */}
-      <Suspense
-        fallback={
-          <header className="sticky top-0 z-40 h-16 border-b border-base-300 bg-base-100" />
-        }
-      >
+    <div className="flex min-h-screen flex-col bg-base-100 text-base-content">
+      <div className="no-print">
         <Navbar />
-      </Suspense>
+      </div>
 
-      <main className="min-h-[70vh]">
+      <main className="flex-1">
         <Suspense
           fallback={
             <div className="flex min-h-[50vh] items-center justify-center">
@@ -31,8 +26,10 @@ export default function MainLayout({
         </Suspense>
       </main>
 
-      <Footer />
-      <ChatWidget />
-    </>
+      <div className="no-print">
+        <Footer />
+        <ChatWidget />
+      </div>
+    </div>
   );
 }

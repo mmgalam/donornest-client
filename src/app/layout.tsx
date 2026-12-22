@@ -18,7 +18,10 @@ const hind = Hind_Siliguri({
 });
 
 export const metadata: Metadata = {
-  title: "DonorNest | Blood donation network for Bangladesh",
+  title: {
+    default: "DonorNest | Blood donation network for Bangladesh",
+    template: "%s | DonorNest",
+  },
   description:
     "Find blood donors by district and upazila, post donation requests, and respond to people who need blood.",
 };
@@ -30,9 +33,25 @@ export default function RootLayout({
 }) {
   return (
     <html lang="en" data-theme="donornest">
-      <body className={`${bricolage.variable} ${hind.variable} antialiased`}>
+      <body
+        className={`${bricolage.variable} ${hind.variable} font-sans antialiased`}
+      >
         <MotionProvider>{children}</MotionProvider>
-        <Toaster position="top-center" />
+        <Toaster
+          position="top-center"
+          toastOptions={{
+            duration: 3500,
+            style: {
+              borderRadius: "1rem",
+              border: "1px solid var(--color-base-300)",
+              background: "var(--color-base-100)",
+              color: "var(--color-base-content)",
+              fontSize: "0.875rem",
+              fontWeight: 500,
+              boxShadow: "0 10px 25px -5px rgba(27, 26, 34, 0.12)",
+            },
+          }}
+        />
       </body>
     </html>
   );

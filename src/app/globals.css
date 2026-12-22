@@ -42,10 +42,20 @@
   --font-display: var(--font-bricolage), ui-sans-serif, system-ui, sans-serif;
 }
 
+@layer base {
+  html {
+    scroll-behavior: smooth;
+  }
+
+  body {
+    @apply bg-base-100 text-base-content antialiased;
+  }
+}
+
 @layer components {
   /* সব সেকশনের heading একই স্টাইলে থাকবে */
   .section-title {
-    @apply font-display text-3xl sm:text-4xl font-bold tracking-tight text-base-content;
+    @apply font-display text-3xl font-bold tracking-tight text-base-content sm:text-4xl;
   }
   .section-sub {
     @apply mt-3 max-w-xl text-base-content/70;
@@ -56,9 +66,17 @@
   }
 }
 
-
-/* Print / Save as PDF: Navbar, Footer ও ফর্ম লুকানো থাকবে */
+/* Print / Save as PDF: Navbar, Footer ও ফর্ম লুকানো থাকবে এবং ব্যাজের কালার ঠিক থাকবে */
 @media print {
+  * {
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+
+  body {
+    background: #ffffff !important;
+  }
+
   header,
   footer,
   .no-print {

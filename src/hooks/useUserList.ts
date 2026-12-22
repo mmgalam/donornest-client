@@ -1,4 +1,5 @@
 "use client";
+
 import { useCallback, useEffect, useState } from "react";
 import toast from "react-hot-toast";
 import { api } from "@/lib/api";
@@ -13,7 +14,11 @@ export type UserRow = {
   status: Status;
 };
 
-type Loaded = { key: string; users: UserRow[]; totalPages: number };
+type Loaded = {
+  key: string;
+  users: UserRow[];
+  totalPages: number;
+};
 
 export function useUserList(page: number, status: string, limit = 10) {
   const [refresh, setRefresh] = useState(0);
@@ -29,16 +34,17 @@ export function useUserList(page: number, status: string, limit = 10) {
         params: { page, limit, status: status || undefined },
       })
       .then((res) => {
-        if (!ignore)
+        if (!ignore) {
           setData({
             key,
-            users: res.data.users,
-            totalPages: res.data.totalPages,
+            users: Array.isArray(res.data?.users) ? res.data.users : [],
+            totalPages: Math.max(1, Number(res.data?.totalPages) || 1),
           });
+        }
       })
       .catch(() => {
         if (!ignore) {
-          toast.error("User তালিকা আনা যায়নি");
+          toast.error("Failed to load users.");
           setData({ key, users: [], totalPages: 1 });
         }
       });

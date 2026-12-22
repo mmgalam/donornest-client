@@ -1,12 +1,22 @@
 "use client";
+
 import { useCallback, useEffect, useState } from "react";
 import toast from "react-hot-toast";
 import { api } from "@/lib/api";
 import type { DonationRequest } from "@/types";
 
-type Loaded = { key: string; requests: DonationRequest[]; totalPages: number };
+type Loaded = {
+  key: string;
+  requests: DonationRequest[];
+  totalPages: number;
+};
 
-export function useDonationList(endpoint: string, page: number, status: string, limit = 10) {
+export function useDonationList(
+  endpoint: string,
+  page: number,
+  status: string,
+  limit = 10,
+) {
   const [refresh, setRefresh] = useState(0);
   const [data, setData] = useState<Loaded | null>(null);
 
@@ -19,12 +29,18 @@ export function useDonationList(endpoint: string, page: number, status: string, 
       .get(endpoint, { params: { page, limit, status: status || undefined } })
       .then((res) => {
         if (!ignore) {
-          setData({ key, requests: res.data.requests, totalPages: res.data.totalPages });
+          setData({
+            key,
+            requests: Array.isArray(res.data?.requests)
+              ? res.data.requests
+              : [],
+            totalPages: Math.max(1, Number(res.data?.totalPages) || 1),
+          });
         }
       })
       .catch(() => {
         if (!ignore) {
-          toast.error("তালিকা আনা যায়নি");
+          toast.error("Failed to load donation requests.");
           setData({ key, requests: [], totalPages: 1 });
         }
       });
