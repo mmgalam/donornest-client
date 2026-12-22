@@ -1,3 +1,5 @@
+import Reveal from "@/components/motion/Reveal";
+
 const STEPS = [
   {
     title: "Register with your blood group",
@@ -32,14 +34,16 @@ export default function Featured() {
 
           <ol className="mt-8 space-y-6">
             {STEPS.map((s, i) => (
-              <li key={s.title} className="flex gap-4">
-                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-primary font-display font-bold text-white">
-                  {i + 1}
-                </span>
-                <div>
-                  <h3 className="font-display text-lg font-semibold">{s.title}</h3>
-                  <p className="mt-1 text-base-content/70">{s.text}</p>
-                </div>
+              <li key={s.title}>
+                <Reveal delay={i * 0.1} className="flex gap-4">
+                  <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-primary font-display font-bold text-white">
+                    {i + 1}
+                  </span>
+                  <div>
+                    <h3 className="font-display text-lg font-semibold">{s.title}</h3>
+                    <p className="mt-1 text-base-content/70">{s.text}</p>
+                  </div>
+                </Reveal>
               </li>
             ))}
           </ol>
@@ -50,7 +54,12 @@ export default function Featured() {
           <ul className="mt-5 space-y-3">
             {CHECKS.map((c) => (
               <li key={c} className="flex gap-3">
-                <svg viewBox="0 0 20 20" className="mt-1 h-4 w-4 shrink-0 text-primary" fill="currentColor" aria-hidden="true">
+                <svg
+                  viewBox="0 0 20 20"
+                  className="mt-1 h-4 w-4 shrink-0 text-primary"
+                  fill="currentColor"
+                  aria-hidden="true"
+                >
                   <path d="M8 13.2 4.8 10l-1.1 1.1L8 15.4l8.3-8.3-1.1-1.1z" />
                 </svg>
                 <span>{c}</span>

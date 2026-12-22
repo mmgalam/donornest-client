@@ -7,6 +7,7 @@ import Logo from "@/components/layout/Logo";
 import { MENU } from "@/components/dashboard/menu";
 import { useCurrentUser } from "@/hooks/useCurrentUser";
 import { signOut } from "@/lib/auth-client";
+import { Suspense } from "react";
 
 const closeDrawer = () => {
   const el = document.getElementById("dash-drawer") as HTMLInputElement | null;
@@ -121,14 +122,18 @@ function Shell({ children }: { children: React.ReactNode }) {
   );
 }
 
-export default function DashboardLayout({
-  children,
-}: {
-  children: React.ReactNode;
-}) {
+export default function DashboardLayout({ children }: { children: React.ReactNode }) {
   return (
     <RoleGuard>
-      <Shell>{children}</Shell>
+      <Suspense
+        fallback={
+          <div className="flex min-h-screen items-center justify-center">
+            <span className="loading loading-spinner loading-lg text-primary" />
+          </div>
+        }
+      >
+        <Shell>{children}</Shell>
+      </Suspense>
     </RoleGuard>
   );
 }

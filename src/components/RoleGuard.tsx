@@ -22,7 +22,7 @@ export default function RoleGuard({ allowed, children }: Props) {
   if (isPending || !isLoggedIn) {
     return (
       <div className="min-h-[50vh] flex items-center justify-center">
-        <span className="loading loading-spinner loading-lg text-error"></span>
+        <span className="loading loading-spinner loading-lg text-primary"></span>
       </div>
     );
   }
@@ -30,7 +30,7 @@ export default function RoleGuard({ allowed, children }: Props) {
   if (allowed && allowed.length > 0 && (!role || !allowed.includes(role))) {
     return (
       <div className="min-h-[50vh] flex flex-col items-center justify-center gap-2">
-        <h2 className="text-3xl font-bold text-error">403</h2>
+        <h2 className="text-3xl font-bold text-primary">403</h2>
         <p>এই পেজ দেখার অনুমতি আপনার নেই</p>
       </div>
     );

@@ -4,6 +4,7 @@ import Link from "next/link";
 import axios from "axios";
 import { FiCalendar, FiClock, FiMapPin } from "react-icons/fi";
 import Pagination from "@/components/dashboard/Pagination";
+import Reveal from "@/components/motion/Reveal";
 import { formatDate, formatTime } from "@/lib/format";
 import type { PublicDonation } from "@/types";
 
@@ -46,6 +47,7 @@ export default function DonationRequestsPage() {
     };
   }, [page]);
 
+  // data-র page আর বর্তমান page না মিললে নতুন ডেটা আসছে
   const loading = data?.page !== page;
   const requests = data?.requests ?? [];
 
@@ -72,47 +74,46 @@ export default function DonationRequestsPage() {
           </div>
         ) : (
           <div className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-            {requests.map((r) => (
-              <article
-                key={r._id}
-                className="flex h-full flex-col rounded-box border border-base-300 bg-base-100 p-5"
-              >
-                <div className="flex items-start justify-between gap-3">
-                  <div className="min-w-0">
-                    <p className="text-sm text-base-content/60">Recipient</p>
-                    <h2 className="truncate font-display text-xl font-bold">
-                      {r.recipientName}
-                    </h2>
-                  </div>
-                  <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-xl bg-primary font-display text-xl font-bold text-white">
-                    {r.bloodGroup}
-                  </span>
-                </div>
-
-                <ul className="mt-4 space-y-2 text-sm text-base-content/80">
-                  <li className="flex items-start gap-2">
-                    <FiMapPin className="mt-0.5 h-4 w-4 shrink-0 text-primary" />
-                    <span>
-                      {r.recipientUpazila}, {r.recipientDistrict}
+            {requests.map((r, i) => (
+              <Reveal key={r._id} delay={(i % 3) * 0.08} className="h-full">
+                <article className="flex h-full flex-col rounded-box border border-base-300 bg-base-100 p-5">
+                  <div className="flex items-start justify-between gap-3">
+                    <div className="min-w-0">
+                      <p className="text-sm text-base-content/60">Recipient</p>
+                      <h2 className="truncate font-display text-xl font-bold">
+                        {r.recipientName}
+                      </h2>
+                    </div>
+                    <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-xl bg-primary font-display text-xl font-bold text-white">
+                      {r.bloodGroup}
                     </span>
-                  </li>
-                  <li className="flex items-center gap-2">
-                    <FiCalendar className="h-4 w-4 shrink-0 text-primary" />
-                    <span>{formatDate(r.donationDate)}</span>
-                  </li>
-                  <li className="flex items-center gap-2">
-                    <FiClock className="h-4 w-4 shrink-0 text-primary" />
-                    <span>{formatTime(r.donationTime)}</span>
-                  </li>
-                </ul>
+                  </div>
 
-                <Link
-                  href={`/donation-requests/${r._id}`}
-                  className="btn btn-primary mt-auto w-full"
-                >
-                  View
-                </Link>
-              </article>
+                  <ul className="mt-4 space-y-2 text-sm text-base-content/80">
+                    <li className="flex items-start gap-2">
+                      <FiMapPin className="mt-0.5 h-4 w-4 shrink-0 text-primary" />
+                      <span>
+                        {r.recipientUpazila}, {r.recipientDistrict}
+                      </span>
+                    </li>
+                    <li className="flex items-center gap-2">
+                      <FiCalendar className="h-4 w-4 shrink-0 text-primary" />
+                      <span>{formatDate(r.donationDate)}</span>
+                    </li>
+                    <li className="flex items-center gap-2">
+                      <FiClock className="h-4 w-4 shrink-0 text-primary" />
+                      <span>{formatTime(r.donationTime)}</span>
+                    </li>
+                  </ul>
+
+                  <Link
+                    href={`/donation-requests/${r._id}`}
+                    className="btn btn-primary mt-auto w-full"
+                  >
+                    View
+                  </Link>
+                </article>
+              </Reveal>
             ))}
           </div>
         )}

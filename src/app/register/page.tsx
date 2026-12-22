@@ -19,7 +19,7 @@ export default function RegisterPage() {
     formData.append("image", file);
     const res = await fetch(
       `https://api.imgbb.com/1/upload?key=${process.env.NEXT_PUBLIC_IMGBB_KEY}`,
-      { method: "POST", body: formData }
+      { method: "POST", body: formData },
     );
     const data = await res.json();
     if (!data.success) throw new Error("Avatar আপলোড ব্যর্থ");
@@ -72,16 +72,44 @@ export default function RegisterPage() {
         onSubmit={handleSubmit}
         className="card w-full max-w-lg bg-base-100 shadow-xl p-6 space-y-3"
       >
-        <h1 className="text-3xl font-bold text-center text-error">Join DonorNest 🩸</h1>
+        <h1 className="text-3xl font-bold text-center text-primary">
+          Join DonorNest 🩸
+        </h1>
 
-        <input name="name" required placeholder="Full name" className="input input-bordered w-full" />
-        <input name="email" type="email" required placeholder="Email" className="input input-bordered w-full" />
-        <input name="avatar" type="file" accept="image/*" required className="file-input file-input-bordered w-full" />
+        <input
+          name="name"
+          required
+          placeholder="Full name"
+          className="input input-bordered w-full"
+        />
+        <input
+          name="email"
+          type="email"
+          required
+          placeholder="Email"
+          className="input input-bordered w-full"
+        />
+        <input
+          name="avatar"
+          type="file"
+          accept="image/*"
+          required
+          className="file-input file-input-bordered w-full"
+        />
 
-        <select name="bloodGroup" required defaultValue="" className="select select-bordered w-full">
-          <option value="" disabled>Blood group</option>
+        <select
+          name="bloodGroup"
+          required
+          defaultValue=""
+          className="select select-bordered w-full"
+        >
+          <option value="" disabled>
+            Blood group
+          </option>
           {BLOOD_GROUPS.map((b) => (
-            <option key={b} value={b}>{b}</option>
+            <option key={b} value={b}>
+              {b}
+            </option>
           ))}
         </select>
 
@@ -92,30 +120,63 @@ export default function RegisterPage() {
             onChange={(e) => setDistrictId(e.target.value)}
             className="select select-bordered w-full"
           >
-            <option value="" disabled>District</option>
+            <option value="" disabled>
+              District
+            </option>
             {districts.map((d) => (
-              <option key={d.id} value={d.id}>{d.name}</option>
+              <option key={d.id} value={d.id}>
+                {d.name}
+              </option>
             ))}
           </select>
 
-          <select name="upazila" required defaultValue="" disabled={!districtId} className="select select-bordered w-full">
-            <option value="" disabled>Upazila</option>
+          <select
+            name="upazila"
+            required
+            defaultValue=""
+            disabled={!districtId}
+            className="select select-bordered w-full"
+          >
+            <option value="" disabled>
+              Upazila
+            </option>
             {upazilas.map((u) => (
-              <option key={u.id} value={u.name}>{u.name}</option>
+              <option key={u.id} value={u.name}>
+                {u.name}
+              </option>
             ))}
           </select>
         </div>
 
-        <input name="password" type="password" minLength={6} required placeholder="Password" className="input input-bordered w-full" />
-        <input name="confirm_password" type="password" minLength={6} required placeholder="Confirm password" className="input input-bordered w-full" />
+        <input
+          name="password"
+          type="password"
+          minLength={6}
+          required
+          placeholder="Password"
+          className="input input-bordered w-full"
+        />
+        <input
+          name="confirm_password"
+          type="password"
+          minLength={6}
+          required
+          placeholder="Confirm password"
+          className="input input-bordered w-full"
+        />
 
-        <button disabled={loading} className="btn btn-error w-full text-white">
+        <button
+          disabled={loading}
+          className="btn btn-primary w-full text-white"
+        >
           {loading ? "অপেক্ষা করুন..." : "Register"}
         </button>
 
         <p className="text-center text-sm">
           আগে থেকেই account আছে?{" "}
-          <Link href="/login" className="link link-error">Login</Link>
+          <Link href="/login" className="link link-primary">
+            Login
+          </Link>
         </p>
       </form>
     </div>
